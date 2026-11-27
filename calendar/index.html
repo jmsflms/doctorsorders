@@ -8,8 +8,8 @@
 .booking-request button{font:inherit;font-weight:800;border:1px solid #1b3429;cursor:pointer}
 #booking-price{font-size:1.4rem;font-weight:800}
 @media(max-width:650px){.booking-request{padding:16px}.booking-request .actions{gap:8px}}
-</style></head><body><header><a href="/">THE OLD DOCTOR'S MANOR HOUSE</a></header><main><p class="muted">WHITSTABLE · WHOLE-HOUSE BOOKINGS</p><h1>Choose your weekend.</h1><p>One house, three ways to get everyone together. Select your experience to see the relevant pricing and explore dates.</p><div class="tabs" role="tablist" aria-label="Choose experience"><button id="tab-house" type="button" role="tab" aria-selected="true" data-type="house">The House</button><button id="tab-run" type="button" role="tab" aria-selected="false" data-type="run">Run Club Weekender</button><button id="tab-hod" type="button" role="tab" aria-selected="false" data-type="hod">House of Deceit</button></div><div class="offer" id="experience-offer" data-experience="house" aria-live="polite"><strong id="offer-title"></strong><p id="offer-detail"></p><p id="offer-extra"></p><p id="offer-promo" class="deal"></p></div><div class="calendar"><div class="month"><button id="prev" type="button" aria-label="Previous month">←</button><h2 id="month"></h2><button id="next" type="button" aria-label="Next month">→</button></div><div class="weekdays"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div><p id="house-date-hint" class="note" hidden>Choose a check-in date for a two-night stay.</p>
-<p id="house-feed-error" class="note" role="status" hidden>We couldn’t load the dates. <a href="https://wa.me/17259105068">Ask about availability on WhatsApp</a> or <a href="mailto:jmsflms@gmail.com">email us</a>.</p>
+</style></head><body><header><a href="/">THE OLD DOCTOR'S MANOR HOUSE</a></header><main><p class="muted">WHITSTABLE · WHOLE-HOUSE BOOKINGS</p><h1>Choose your weekend.</h1><p>One house, three ways to get everyone together. Select your experience to see the relevant pricing and explore dates.</p><div class="tabs" role="tablist" aria-label="Choose experience"><button id="tab-house" type="button" role="tab" aria-selected="true" data-type="house">The House</button><button id="tab-run" type="button" role="tab" aria-selected="false" data-type="run">Run Club Weekender</button><button id="tab-hod" type="button" role="tab" aria-selected="false" data-type="hod">House of Deceit</button></div><div class="offer" id="experience-offer" data-experience="house" aria-live="polite"><strong id="offer-title"></strong><p id="offer-detail"></p><p id="offer-extra"></p><p id="offer-promo" class="deal"></p></div><div class="calendar"><div class="month"><button id="prev" type="button" aria-label="Previous month">←</button><h2 id="month"></h2><button id="next" type="button" aria-label="Next month">→</button></div><div class="weekdays"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div><p id="house-date-hint" class="note" hidden>Choose a Friday to request a two-night stay. We’ll confirm the dates with you.</p>
+<p id="house-later-dates" class="note" hidden>For later dates, <a href="https://wa.me/17259105068">ask us on WhatsApp</a> or <a href="mailto:jmsflms@gmail.com">email us</a>.</p>
 <div class="days" id="days"></div>
 <section class="booking-request" id="booking-request" aria-labelledby="booking-title" hidden>
   <h2 id="booking-title" tabindex="-1">Request to book</h2>
@@ -30,12 +30,54 @@
 const $=id=>document.getElementById(id), params=new URLSearchParams(location.search);
 const API='https://script.google.com/macros/s/AKfycbxNawMmEhahRcxid5ii09EFDbEe7QfXpF_ATkzyorO7Z5Vxx36zmg_sgB0FqtJFf_CY/exec';
 let type=['house','run','hod'].includes(params.get('experience'))?params.get('experience'):'house';
-const today=new Date();today.setHours(0,0,0,0);let month=new Date(today.getFullYear(),today.getMonth(),1),chosen='',feed=null,error=false;
+const [londonYear, londonMonth, londonDay] = new Intl.DateTimeFormat('en-GB', {
+ timeZone: 'Europe/London', year: 'numeric', month: 'numeric', day: 'numeric'
+}).format(new Date()).split('/').reverse().map(Number);
+const today = new Date(londonYear, londonMonth - 1, londonDay);let month=new Date(today.getFullYear(),today.getMonth(),1),chosen='',feed=null,error=false;
 const names={house:'Large Holiday Home',run:'Run Club Weekender',hod:'House of Deceit'};
 const specialDates=new Set(['2026-12-27','2026-12-28']);
 const manuallySoldOut=new Set(['2026-11-20']);
 const dateKey=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+// London Hotel → The Calendar, plus the 18 December Awaze hold.
+// Each range includes check-in and excludes check-out. Store dates only.
+const houseOccupied = [
+ ["2026-11-27","2026-11-29"],
+ ["2026-12-04","2026-12-08"],
+ ["2026-12-11","2026-12-13"],
+ ["2026-12-18","2026-12-20"],
+ ["2026-12-23","2026-12-27"],
+ ["2026-12-28","2027-01-03"],
+ ["2027-01-08","2027-01-10"],
+ ["2027-01-15","2027-01-17"],
+ ["2027-02-19","2027-02-21"],
+ ["2027-03-12","2027-03-14"],
+ ["2027-03-19","2027-03-21"],
+ ["2027-04-02","2027-04-04"],
+ ["2027-04-09","2027-04-11"],
+ ["2027-04-16","2027-04-18"],
+ ["2027-04-23","2027-04-25"],
+ ["2027-04-30","2027-05-02"],
+ ["2027-05-26","2027-05-30"],
+ ["2027-07-19","2027-07-21"],
+ ["2027-08-01","2027-08-15"],
+ ["2027-08-27","2027-08-30"],
+ ["2027-09-06","2027-09-13"]
+];
+const houseCalendarEnd = '2028-01-01';
 const houseRate = date => date.getMonth() < 3 ? 100 : 120;
+
+function twoNightsLater(date) {
+ return new Date(date.getFullYear(), date.getMonth(), date.getDate() + 2);
+}
+
+function houseDateStatus(date) {
+ const start = dateKey(date);
+ const end = dateKey(twoNightsLater(date));
+ if (end > houseCalendarEnd) return 'unknown';
+ return houseOccupied.some(([checkIn, checkOut]) => start < checkOut && end > checkIn)
+  ? 'blocked'
+  : 'request';
+}
 const pounds = new Intl.NumberFormat('en-GB', {
  style: 'currency', currency: 'GBP', maximumFractionDigits: 0
 });
@@ -49,8 +91,7 @@ function renderBooking() {
  panel.hidden = type !== 'house' || !houseCheckIn;
  if (panel.hidden) return;
 
- const checkOut = new Date(houseCheckIn);
- checkOut.setDate(checkOut.getDate() + 2);
+ const checkOut = twoNightsLater(houseCheckIn);
  $('booking-dates').textContent = stayDate.format(houseCheckIn) + ' to ' + stayDate.format(checkOut) + ' · 2 nights';
  renderBookingPrice();
 }
@@ -81,19 +122,30 @@ function render(){
  const p=pricing();$('offer-title').textContent=p[0];$('offer-detail').textContent=p[1];$('offer-extra').textContent=p[2];$('offer-promo').textContent=p[3];
  $('month').textContent=month.toLocaleDateString('en-GB',{month:'long',year:'numeric'});
  $('prev').disabled=month.getFullYear()===today.getFullYear()&&month.getMonth()===today.getMonth();
- $('house-date-hint').hidden = type !== 'house' || error;
- $('house-feed-error').hidden = type !== 'house' || !error;
+ const isHouse = type === 'house';
+ const laterMonth = dateKey(month) >= houseCalendarEnd;
+ $('house-date-hint').hidden = !isHouse || laterMonth;
+ $('house-later-dates').hidden = !isHouse || dateKey(new Date(month.getFullYear(), month.getMonth() + 1, 1)) < houseCalendarEnd;
  const grid=$('days');grid.innerHTML='';const first=(month.getDay()+6)%7;
  for(let i=0;i<first;i++)grid.append(document.createElement('span'));
  for(let d=1;d<=new Date(month.getFullYear(),month.getMonth()+1,0).getDate();d++){
   const dt=new Date(month.getFullYear(),month.getMonth(),d),iso=dateKey(dt);
-  const applicable=dt>=today&&eligible(dt),hits=records(iso);
-  const soldOut=applicable&&!!feed&&(manuallySoldOut.has(iso)||iso==='2026-12-29'||hits.length===0);
-  const available=applicable&&!!feed&&hits.length>0&&!manuallySoldOut.has(iso)&&iso!=='2026-12-29';
+  const applicable = dt >= today && eligible(dt);
+  const houseStatus = isHouse && applicable ? houseDateStatus(dt) : null;
+  const otherBlocked = manuallySoldOut.has(iso) || iso === '2026-12-29' || records(iso).length === 0;
+  const soldOut = applicable && (isHouse ? houseStatus === 'blocked' : !!feed && otherBlocked);
+  const available = applicable && (isHouse ? houseStatus === 'request' : !!feed && !otherBlocked);
   const b=document.createElement('button');b.type='button';b.className='day'+(available?' available':soldOut?' soldout':' unavailable')+(iso===chosen?' choose':'');
   b.disabled=!available;
   let label='';
-  if(applicable){label=!feed?(error?'Check dates':'Loading…'):available?'£'+(type==='hod'?(iso==='2026-12-18'?120:(dt.getDay()===5?166:120)):houseRate(dt))+'pp':'SOLD OUT';}
+  if (available) {
+   const rate = type === 'hod' ? (iso === '2026-12-18' || dt.getDay() !== 5 ? 120 : 166) : houseRate(dt);
+   label = '£' + rate + 'pp';
+  } else if (soldOut) {
+   label = 'SOLD OUT';
+  } else if (applicable && !isHouse && !feed) {
+   label = error ? 'Check dates' : 'Loading…';
+  }
   b.innerHTML='<b>'+d+'</b><small>'+label+(available&&type==='hod'&&dt.getMonth()===11?' 🎄':'')+'</small>';
   if (type === 'house' && available) {
    b.setAttribute('aria-label', stayDate.format(dt) + ', ' + pounds.format(houseRate(dt)) + ' per person');

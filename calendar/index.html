@@ -28,40 +28,93 @@
 </section>
 </div></main><footer>Old Doctor's Manor House · Whitstable · <a href="/">Back to the house</a></footer><script>
 const $=id=>document.getElementById(id), params=new URLSearchParams(location.search);
-const API='https://script.google.com/macros/s/AKfycbxNawMmEhahRcxid5ii09EFDbEe7QfXpF_ATkzyorO7Z5Vxx36zmg_sgB0FqtJFf_CY/exec';
 let type=['house','run','hod'].includes(params.get('experience'))?params.get('experience'):'house';
 const [londonYear, londonMonth, londonDay] = new Intl.DateTimeFormat('en-GB', {
  timeZone: 'Europe/London', year: 'numeric', month: 'numeric', day: 'numeric'
 }).format(new Date()).split('/').reverse().map(Number);
-const today = new Date(londonYear, londonMonth - 1, londonDay);let month=new Date(today.getFullYear(),today.getMonth(),1),chosen='',feed=null,error=false;
+const today = new Date(londonYear, londonMonth - 1, londonDay);let month=new Date(today.getFullYear(),today.getMonth(),1),chosen='';
 const names={house:'Large Holiday Home',run:'Run Club Weekender',hod:'House of Deceit'};
 const specialDates=new Set(['2026-12-27','2026-12-28']);
-const manuallySoldOut=new Set(['2026-11-20']);
 const dateKey=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
-// London Hotel → The Calendar, plus the 18 December Awaze hold.
-// Each range includes check-in and excludes check-out. Store dates only.
+// Shared availability: owner-supplied 2026 and 2027 calendar screenshots, 2 December 2026.
+// Check-in inclusive, check-out exclusive; all experiences use these ranges.
 const houseOccupied = [
- ["2026-11-27","2026-11-29"],
- ["2026-12-04","2026-12-08"],
- ["2026-12-11","2026-12-13"],
- ["2026-12-18","2026-12-20"],
- ["2026-12-23","2026-12-27"],
- ["2026-12-28","2027-01-03"],
- ["2027-01-08","2027-01-10"],
- ["2027-01-15","2027-01-17"],
- ["2027-02-19","2027-02-21"],
- ["2027-03-12","2027-03-14"],
- ["2027-03-19","2027-03-21"],
- ["2027-04-02","2027-04-04"],
- ["2027-04-09","2027-04-11"],
- ["2027-04-16","2027-04-18"],
- ["2027-04-23","2027-04-25"],
- ["2027-04-30","2027-05-02"],
- ["2027-05-26","2027-05-30"],
- ["2027-07-19","2027-07-21"],
- ["2027-08-01","2027-08-15"],
- ["2027-08-27","2027-08-30"],
- ["2027-09-06","2027-09-13"]
+  [
+    "2026-12-04",
+    "2026-12-07"
+  ],
+  [
+    "2026-12-11",
+    "2026-12-13"
+  ],
+  [
+    "2026-12-18",
+    "2026-12-20"
+  ],
+  [
+    "2026-12-23",
+    "2027-01-03"
+  ],
+  [
+    "2027-01-08",
+    "2027-01-09"
+  ],
+  [
+    "2027-01-15",
+    "2027-01-17"
+  ],
+  [
+    "2027-01-22",
+    "2027-01-24"
+  ],
+  [
+    "2027-02-19",
+    "2027-02-21"
+  ],
+  [
+    "2027-03-12",
+    "2027-03-14"
+  ],
+  [
+    "2027-03-19",
+    "2027-03-21"
+  ],
+  [
+    "2027-04-02",
+    "2027-04-04"
+  ],
+  [
+    "2027-04-09",
+    "2027-04-11"
+  ],
+  [
+    "2027-04-23",
+    "2027-04-25"
+  ],
+  [
+    "2027-04-30",
+    "2027-05-02"
+  ],
+  [
+    "2027-05-26",
+    "2027-05-30"
+  ],
+  [
+    "2027-07-19",
+    "2027-07-20"
+  ],
+  [
+    "2027-08-01",
+    "2027-08-15"
+  ],
+  [
+    "2027-08-27",
+    "2027-08-30"
+  ],
+  [
+    "2027-09-06",
+    "2027-09-12"
+  ]
 ];
 const houseCalendarEnd = '2028-01-01';
 const houseRate = date => date.getMonth() < 3 ? 100 : 120;
@@ -113,9 +166,7 @@ function eligible(dt){
  if(type==='hod')return dt.getDay()===0||dt.getDay()===3||dt.getDay()===5||specialDates.has(dateKey(dt));
  return dt.getDay()===5;
 }
-function records(iso){
- return (feed||[]).filter(x=>x.startDate===iso);
-}
+
 function render(){
  $('experience-offer').dataset.experience=type;
  document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.type===type)));
@@ -131,10 +182,10 @@ function render(){
  for(let d=1;d<=new Date(month.getFullYear(),month.getMonth()+1,0).getDate();d++){
   const dt=new Date(month.getFullYear(),month.getMonth(),d),iso=dateKey(dt);
   const applicable = dt >= today && eligible(dt);
-  const houseStatus = isHouse && applicable ? houseDateStatus(dt) : null;
-  const otherBlocked = manuallySoldOut.has(iso) || iso === '2026-12-29' || records(iso).length === 0;
-  const soldOut = applicable && (isHouse ? houseStatus === 'blocked' : !!feed && otherBlocked);
-  const available = applicable && (isHouse ? houseStatus === 'request' : !!feed && !otherBlocked);
+  const status = houseDateStatus(dt);
+  const occupiedNight = dt >= today && houseOccupied.some(([checkIn, checkOut]) => iso >= checkIn && iso < checkOut);
+  const soldOut = occupiedNight || (applicable && status === 'blocked');
+  const available = applicable && status === 'request' && !soldOut;
   const b=document.createElement('button');b.type='button';b.className='day'+(available?' available':soldOut?' soldout':' unavailable')+(iso===chosen?' choose':'');
   b.disabled=!available;
   let label='';
@@ -143,8 +194,8 @@ function render(){
    label = '£' + rate + 'pp';
   } else if (soldOut) {
    label = 'SOLD OUT';
-  } else if (applicable && !isHouse && !feed) {
-   label = error ? 'Check dates' : 'Loading…';
+  } else if (applicable && status === 'unknown') {
+   label = 'Check dates';
   }
   b.innerHTML='<b>'+d+'</b><small>'+label+(available&&type==='hod'&&dt.getMonth()===11?' 🎄':'')+'</small>';
   if (type === 'house' && available) {
@@ -162,7 +213,6 @@ function render(){
  if (!chosen) houseCheckIn = null;
  renderBooking();
 }
-async function load(){try{const r=await fetch(API+'?action=availability',{redirect:'follow'});if(!r.ok)throw Error('fetch');const data=await r.json();if(!Array.isArray(data.availability))throw Error('feed');feed=data.availability;error=false;}catch(e){error=true;}render();}
 document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{type=b.dataset.type;chosen='';history.replaceState(null,'','?experience='+type);render()}));
 $('prev').addEventListener('click',()=>{month=new Date(month.getFullYear(),month.getMonth()-1,1);chosen='';render()});
 $('next').addEventListener('click',()=>{month=new Date(month.getFullYear(),month.getMonth()+1,1);chosen='';render()});
@@ -187,5 +237,5 @@ $('booking-form').addEventListener('submit', event => {
   location.href = 'https://wa.me/17259105068?text=' + body;
  }
 });
-render();load();
+render();
 </script></body></html>

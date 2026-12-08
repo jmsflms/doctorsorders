@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Our Calendar | The Old Doctor's Manor House</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f5f5;color:#292b2d;font:15px/1.4 Arial,Helvetica,sans-serif}main{max-width:1600px;margin:20px auto;padding:0 14px}.panel{background:#fff;border:1px solid #c4c4c4;border-radius:9px;padding:14px 14px 18px}header{display:flex;align-items:center;justify-content:center;gap:25px;margin:0 0 24px}h1{font-size:29px;margin:0;letter-spacing:-.5px;font-variant-numeric:tabular-nums}button{font:inherit;color:#42535d;background:white;border:0;border-radius:5px;cursor:pointer;min-width:42px;min-height:42px;display:grid;place-items:center}button:hover{background:#f1f3f4}button:focus-visible{outline:2px solid #485c73;outline-offset:2px}.scroll{overflow-x:auto;overscroll-behavior-x:contain}.calendar{min-width:1040px;--label:57px;--cols:37}.month-row,.week-row{display:grid;grid-template-columns:var(--label) repeat(var(--cols),minmax(0,1fr));position:relative}.week-row{height:28px;align-items:center;text-align:center;font-size:14px}.month-label{display:flex;align-items:center;background:white;font-size:14px;z-index:3;position:sticky;left:0;padding-left:3px}.month-row{height:39px}.cell{position:relative;min-width:0;border-right:1px solid #e2e2e2;border-bottom:1px solid #e2e2e2;display:flex;align-items:center;justify-content:center;background:#fff;isolation:isolate}.month-row:nth-child(2) .cell{border-top:1px solid #e2e2e2}.cell.first{border-left:1px solid #e2e2e2}.cell.empty{background:#cbcbcb}.number{z-index:2;font-weight:500;position:relative;font-variant-numeric:tabular-nums}.bar{position:absolute;top:5px;bottom:5px;left:0;right:0;z-index:1;background:var(--fill);pointer-events:none}.bar.arrival{left:50%;border-radius:3px 0 0 3px}.bar.departure{right:50%;border-radius:0 3px 3px 0}.cell.changeover .bar.arrival{left:calc(50% + 1px)}.cell.changeover .bar.departure{right:calc(50% + 1px)}.cell.changeover:after{content:"";position:absolute;left:calc(50% - 1px);width:2px;top:5px;bottom:5px;background:#d3a04a;z-index:1}.airbnb{--fill:#dba8b9}.awaze{--fill:#cddcb1}.hod{--fill:#b9d6ec}.direct{--fill:#e2d2ef}.blocked{--fill:#e6d5b7}.legend{display:flex;flex-wrap:wrap;gap:10px 23px;padding:17px 0 3px;align-items:center}.legend span{display:inline-flex;align-items:center;gap:7px;font-size:13px}.swatch{width:18px;height:13px;border-radius:2px;background:var(--fill)}.notes{color:#62676b;font-size:12px;margin:8px 0 0}.year-note{font-size:13px;margin:9px 0 0;color:#555}.weeknums{display:flex;gap:8px;align-items:center;margin-top:12px;font-size:14px}.weeknums input{accent-color:#596b77;width:17px;height:17px}.week-index{font-size:10px;color:#74797b;display:block;position:absolute;top:0;right:2px}.show-weeks .number{transform:translateY(4px)}.overlap{outline:1px solid #b17d42;outline-offset:-2px}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}@media(max-width:700px){main{margin:8px auto;padding:0 6px}.panel{padding:10px 7px}.calendar{min-width:1000px}header{margin-bottom:12px}.legend{gap:8px 13px}}
+</style></head><body><main><section class="panel" aria-label="Annual booking calendar"><header><button id="prev" type="button" aria-label="Previous year"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 4-8 8 8 8"/></svg></button><h1 id="year" aria-live="polite"></h1><button id="next" type="button" aria-label="Next year"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 4 8 8-8 8"/></svg></button></header><div class="scroll" tabindex="0" aria-label="Calendar, scroll horizontally on small screens"><div id="calendar" class="calendar"></div></div>
+<div class="legend"><span><i class="swatch airbnb"></i>Airbnb</span><span><i class="swatch awaze"></i>Awaze</span><span><i class="swatch hod"></i>House of Deceit</span><span><i class="swatch direct"></i>Private booking</span><span><i class="swatch blocked"></i>Blocked / source unconfirmed</span></div><label class="weeknums"><input type="checkbox" id="weeks"> Show week numbers</label><p id="year-note" class="year-note"></p><p class="notes">Arrival: right half of day. Departure: left half. Gold line: same-day changeover. Booking snapshot updated 8 December 2026; not a live availability feed.</p></section></main>
+<script>
+// Date-only ranges, arrival inclusive, departure exclusive for nights.
+// No guest names or contact details are published.
+const ranges={"awaze":[["2026-10-30","2026-11-02"],["2026-11-26","2026-11-29"],["2026-12-23","2026-12-27"],["2026-12-28","2026-12-30"],["2026-12-30","2027-01-03"],["2027-08-01","2027-08-08"],["2027-08-08","2027-08-15"]],"airbnb":[["2026-11-06","2026-11-08"],["2026-11-13","2026-11-15"],["2026-11-20","2026-11-22"],["2027-01-08","2027-01-10"],["2027-01-15","2027-01-17"],["2027-03-12","2027-03-14"],["2027-03-19","2027-03-21"],["2027-04-02","2027-04-04"],["2027-04-09","2027-04-11"],["2027-04-16","2027-04-18"],["2027-04-23","2027-04-25"],["2027-04-30","2027-05-02"],["2027-05-26","2027-05-30"],["2027-08-27","2027-08-30"],["2027-09-06","2027-09-13"]],"hod":[["2026-12-06","2026-12-08"],["2026-12-11","2026-12-13"],["2027-02-19","2027-02-21"],["2027-02-26","2027-02-28"],["2027-07-19","2027-07-21"]],"direct":[["2026-12-04","2026-12-06"]],"blocked":[["2026-12-18","2026-12-20"],["2027-01-22","2027-01-24"],["2027-02-05","2027-02-07"]]};
+const names={airbnb:"Airbnb",awaze:"Awaze",hod:"House of Deceit",direct:"Private booking",blocked:"Blocked / source unconfirmed"};
+const bookings=Object.entries(ranges).flatMap(([type,rs])=>rs.map(([start,end])=>({type,start,end})));
+const key=(y,m,d)=>[String(y).padStart(4,"0"),String(m+1).padStart(2,"0"),String(d).padStart(2,"0")].join("-");
+const date=(y,m,d)=>new Date(Date.UTC(y,m,d));
+const months=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],weekdays=["Mo","Tu","We","Th","Fr","Sa","Su"];
+const initial=Number(new URLSearchParams(location.search).get("year"));
+let year=Number.isInteger(initial)&&initial>=1900&&initial<=2200?initial:2027;
+const root=document.getElementById("calendar"),weeks=document.getElementById("weeks");
+function el(tag,cls,txt){const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n;}
+function weekNo(d){const t=new Date(d);t.setUTCDate(t.getUTCDate()+4-(t.getUTCDay()||7));return Math.ceil(((t-date(t.getUTCFullYear(),0,1))/86400000+1)/7);}
+function render(){
+ document.getElementById("year").textContent=year;
+ document.getElementById("prev").disabled=year<=1900;document.getElementById("next").disabled=year>=2200;
+ root.replaceChildren();root.classList.toggle("show-weeks",weeks.checked);
+ const header=el("div","week-row");header.append(el("span","month-label"));for(let i=0;i<37;i++)header.append(el("span","",weekdays[i%7]));root.append(header);
+ for(let m=0;m<12;m++){
+  const row=el("div","month-row");row.append(el("div","month-label",months[m]));
+  const offset=(date(year,m,1).getUTCDay()+6)%7,days=date(year,m+1,0).getUTCDate();
+  for(let i=0;i<37;i++){
+   const day=i-offset+1,empty=day<1||day>days,cell=el("div","cell"+(i===0?" first":"")+(empty?" empty":""));
+   if(empty){cell.setAttribute("aria-hidden","true");row.append(cell);continue;}
+   const iso=key(year,m,day),active=bookings.filter(b=>b.start<=iso&&b.end>=iso),arrival=active.some(b=>b.start===iso),departure=active.some(b=>b.end===iso);
+   if(arrival&&departure)cell.classList.add("changeover");
+   const am=active.filter(b=>b.start<iso),pm=active.filter(b=>b.end>iso);
+   if(am.length>1||pm.length>1)cell.classList.add("overlap");
+   for(const b of active){
+    const part=b.start===iso?"arrival":b.end===iso?"departure":"full";
+    cell.append(el("span","bar "+b.type+" "+part));
+   }
+   cell.append(el("span","number",day));
+   if(weeks.checked&&i%7===0)cell.append(el("span","week-index",weekNo(date(year,m,day))));
+   const description=active.map(b=>names[b.type]+(b.start===iso?" arrival":b.end===iso?" departure":" occupied")).join("; ");
+   const label=day+" "+months[m]+" "+year+(description?": "+description:"");
+   cell.title=label;cell.setAttribute("aria-label",label);row.append(cell);
+  }
+  root.append(row);
+ }
+ document.getElementById("year-note").textContent=year===2027?"2027 booking snapshot":year===2026?"Partial 2026 records — earlier dates not loaded.":"No booking records loaded for this year; blank dates do not confirm availability.";
+}
+function navigate(delta){const next=year+delta;if(next<1900||next>2200)return;year=next;const url=new URL(location.href);url.searchParams.set("year",year);history.replaceState(null,"",url);render();}
+document.getElementById("prev").onclick=()=>navigate(-1);document.getElementById("next").onclick=()=>navigate(1);weeks.onchange=render;render();
+</script></body></html>
